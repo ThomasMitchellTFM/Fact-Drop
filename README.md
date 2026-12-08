@@ -1,118 +1,94 @@
-# Fact Drop
+# Fact Drop v4 — Road of Evidence
 
-Fact Drop is a browser-based classroom revision game designed primarily for middle school students. It combines an animated car stunt course with randomized educational fact reveals, spoken narration, word-by-word captions, and a persistent ranking of key concepts.
+A self-contained classroom activity for evaluating competing claims, testing predictions, correcting misconceptions and consolidating essential facts. The car follows a procedurally rendered stunt course. Two narrators present claims, and the class chooses which one to investigate. Both routes reconverge at the same verified fact.
 
-The goal is to review a manageable set of essential facts while encouraging students to recall the corresponding terms before they are revealed.
+## Run the game
 
-## Features
+Open `index.html` in a modern desktop browser (Chrome or Edge recommended). No installation, web server, JavaScript library, API key or account is needed. For offline speech, choose locally installed voices. The included eight-fact **Forces & Motion — Road of Evidence** lesson is also embedded in the HTML. Select **Load / edit TSV → Sample lesson** to restore it if an older lesson is saved.
 
-- Procedurally animated 3D-style car stunt course with randomized obstacles and smooth jumps.
-- Randomized fact presentation with fixed, teacher-defined rankings.
-- Definition-first presentation and an adjustable delay before revealing the term.
-- Optional text-to-speech narration of both definitions and terms.
-- Individual words displayed on the back of the car during narration, with a silent visual fallback.
-- Animated terms that float into their assigned positions in the ranking.
-- Clickable revealed terms for reviewing their definitions.
-- Automatic playback and manual teacher-controlled progression.
-- Customizable reading time, answer delay, animation speed, and narration speed.
-- TSV import, editing, and export, supporting up to 40 facts per lesson.
-- Local saving of lesson content and settings, where supported by the browser.
-- Fullscreen mode and keyboard shortcuts for classroom projection.
-- No installation, external libraries, or internet connection required for the game itself.
+For GitHub Pages, place `index.html` in the root of the repository's publishing branch. Commit and push; an existing Pages deployment will update automatically. `sample.tsv` and this README can be committed alongside it.
 
-## Getting started
+## A round
 
-1. Download or clone this repository.
-2. Open `index.html` in a modern web browser (such as Chrome or Edge).
-3. Click **Load / edit TSV** and paste your lesson or select **Open TSV file**.
-4. Click **Load lesson**, adjust the playback settings, and select **Start**.
-5. Use **Fullscreen** for classroom projection.
+1. Narrator introduces a situation. Each narrator states a competing claim.
+2. Both claims appear together. The car approaches a fork, slowing and holding at the junction if necessary. Vote as a class and click a card or press **1** for left / **2** for right. Claim placement is shuffled separately for each concept.
+3. The car follows the selected route. The narrator presents a thought experiment or evidence test, then the class gets prediction time.
+4. The predicted/observed outcome is explained. A shared conclusion states the reliable science, regardless of the selected path.
+5. The definition appears, then the term is revealed after the existing guessing delay. Optional alternating dialogue follows, and the term floats into its fixed rank. Only verified lesson facts enter the ranking.
 
-A sample lesson is built into the game. You can also run the HTML directly from a USB drive.
+Both roads are deliberately neutral: no red/green answer cues, failure animation, public score or penalty for choosing the weaker claim. The outcome and conclusion still explicitly correct the misconception. The car has ordinary scripted stunt obstacles outside fork segments; those are not correctness signals. The game never invents evidence or changes the science based on the selected path.
 
-## Creating a lesson
+## TSV format
 
-Lessons use tab-separated values (TSV). The format is:
+The first line contains only the lesson title. Each subsequent line is a fact, in its desired ranking order. Separate fields with **literal tabs**, not spaces or the text `\t`. Do not add a header row. Keep each fact on one physical line (no literal line breaks or tabs inside fields). Blank lines are ignored. 1–40 facts per lesson.
 
-- **First line:** the lesson title, with no tabs.
-- **Subsequent lines:** one term and one definition, separated by a single tab.
-- Do not include column headers or rank numbers.
-- Include between 1 and 40 facts. Blank lines are ignored.
+### Branching row (12 required fields)
 
-### Example
+| Column | Field | Purpose |
+|---:|---|---|
+| 1 | Term | Verified term, revealed at the end |
+| 2 | Definition | Accurate definition |
+| 3 | `@branch` | Literal marker enabling an investigation |
+| 4 | Scenario | The situation or problem |
+| 5 | Claim 1 | Narrator 1's candidate explanation |
+| 6 | Claim 2 | Narrator 2's candidate explanation |
+| 7 | Preferred | `1`, `2`, or `both` (teacher log only; never influences road appearance or score) |
+| 8 | Test 1 | Thought experiment/question for claim 1 |
+| 9 | Outcome 1 | Explanation of the result for claim 1 |
+| 10 | Test 2 | Thought experiment/question for claim 2; `=` reuses Test 1 |
+| 11 | Outcome 2 | Explanation of the result for claim 2; `=` reuses Outcome 1 |
+| 12 | Shared conclusion | Verified takeaway, independent of the route |
+| 13+ | Optional dialogue | Alternating narrator 1, narrator 2, narrator 1, narrator 2… after the term reveal |
+
+Narrator numbers refer to authorship, not road positions. The two claims randomly swap left/right positions each round. Preferred can be `both` if both claims are defensible; the conclusion should explain any assumptions or trade-offs. Either narrator can be the stronger one. Use `=` only in Test 2 or Outcome 2 when the first route's text is also appropriate for the second route.
+
+Example (actual tabs):
 
 ```tsv
-Forces and Motion
-Force	A push or pull that can change an object's motion or shape.
-Gravity	An attractive force between objects with mass.
-Friction	A force that opposes relative motion between surfaces in contact.
-Mass	The amount of matter in an object, measured in kilograms.
-Weight	The gravitational force acting on an object, measured in newtons.
+Moon Mission
+Mass	The amount of matter in an object, measured in kilograms.	@branch	A supply crate arrives on the Moon. Which idea should we investigate?	The crate loses mass because it weighs less.	Its mass stays the same if nothing enters or leaves.	2	Imagine sealing ten kilograms of supplies inside the crate. Nothing enters or leaves. Where would the missing matter have gone?	There is no missing matter. Weaker lunar gravity changes weight, not mass.	Imagine comparing the crate against standard masses using an ideal balance on the Moon. What changes?	The crate still balances against the same standard masses, even though the gravitational forces are smaller.	Mass stays the same when location changes without a change in the object's contents.
 ```
 
-The row order determines the permanent ranking: Force is #1, Gravity is #2, and so on. However, the order in which the facts appear is randomized each time the game is restarted.
+### Older rows remain valid
 
-For example, Friction might be the first fact presented, but it will still float into position #3 after its definition is revealed.
+```tsv
+Forces
+Force	A push or pull.
+Mass	The amount of matter in an object.	Would my mass change on the Moon?	No, your weight would change instead.
+```
 
-Teachers can create lessons in a plain-text editor or spreadsheet application. Use actual tab characters rather than spaces between terms and definitions. A separate `sample.tsv` is included with the original project package.
+Rows without `@branch` in column 3 use the original v3 flow. Mix branching and conventional rows freely, e.g. three major misconceptions and five simpler vocabulary items. Blank dialogue cells preserve speaker position but are skipped. Data is stored in the browser when you load a lesson; select **Sample lesson** to replace the editor text, then **Load lesson** to apply it.
 
-## How the game works
+## Keep dataset size manageable
 
-1. A randomly selected definition appears without its corresponding term.
-2. The announcer reads the definition while individual words appear on the back of the car.
-3. Once narration and the minimum reading time have finished, an adjustable answer delay gives students time to guess the term.
-4. The term appears near the definition and is announced.
-5. The term floats into its predetermined ranking position, where it remains visible.
-6. The next fact is presented. Previously revealed terms can be clicked for review.
+The route choice is local to each fact, not a permanent story state. With 10 branching facts there are 20 local routes, not 1,024 authored story paths. A single shared experiment can be reused with `=`. Do not write different endings for combinations of earlier choices. If you want a narrative, make every concept a stage in a common mission and write conclusions that make sense from either route. Vary which speaker is more accurate. A partially correct claim may need an additional condition or a more complete explanation rather than a simple negation.
 
-## Playback settings
+For a thought experiment, use a concrete scenario, a counterfactual or a prediction, then a clear scientific outcome. Separate the question from the explanation so the students can predict before seeing the answer. Avoid making the shared conclusion depend on which claim was picked. Use concise sentences to keep narration and captions readable.
 
-| Setting | Default | Available options |
-| --- | --- | --- |
-| Read time | 5 seconds | 3, 5, 8, 12, 16, 20, 30 seconds; Manual |
-| Answer delay | 3 seconds | 0, 2, 3, 5, 8, 12, 20 seconds |
-| Float time | 2.5 seconds | 1.5, 2.5, 4, 6 seconds |
-| Announcer | On | On / Off |
-| Reading speed | Normal | Slow / Normal / Fast |
-| Car speed | Normal | Off / Slow / Normal / Fast |
-
-Read time is a **minimum**, not a strict limit on narration. Manual mode lets the teacher control the reveal using **Next fact**. Turning off the announcer does not disable the word-by-word visual captions.
-
-## Controls and keyboard shortcuts
+## Controls
 
 | Control | Function |
-| --- | --- |
-| Start / Pause | Play or pause the presentation, narration, and animation |
-| Next fact | Advance the current reveal stage |
-| Restart | Clear the ranking and reshuffle the lesson |
-| Click a revealed term | Review its definition |
-| Space | Play / pause |
-| Right arrow | Advance the current stage |
+|---|---|
+| Space | Start / pause / resume |
+| 1 / 2 | Pick left / right at a fork |
+| Right arrow | Advance one stage (cannot bypass choosing a route) |
 | F | Toggle fullscreen |
-| H | Hide / show the control bar |
+| H | Hide/show the controls |
+| Restart | Clear ranks, teacher log and reshuffle |
+| Think time | 8 seconds by default after the test is read; 4/12/20 seconds or Manual (teacher advances) |
+| Read time / Answer delay | Original definition reading and guessing settings |
+| Float time | Time for term to move to its rank |
+| Announcer / Reading speed | Narration and word timing |
+| Car speed | Off / Slow / Normal / Fast |
+| Voices | Choose and preview two distinct voices |
+| Teacher log | Private in-session record of selected narrator and author's preferred claim; open only when not projecting |
+| Load / edit TSV | Paste, import, edit or export TSV |
 
-## Hosting on GitHub Pages
+Click a revealed term to review its definition. Click Next or Play to return to the active stage. The log is cleared when restarting or loading a lesson. It is not a grade, and it is not persisted across reloads.
 
-Fact Drop is a static website and does not require a server-side application.
+## Limitations
 
-1. Create a GitHub repository and upload `index.html` and `README.md` to its root. Optionally include `sample.tsv`.
-2. Open the repository's **Settings → Pages**.
-3. Under **Build and deployment**, select **Deploy from a branch**.
-4. Select the `main` branch and the `/ (root)` folder, then save.
-5. Once deployed, open the website URL shown in GitHub Pages settings.
-
-The game can also be hosted by any static web hosting service.
-
-## Classroom use
-
-Fact Drop is designed for teacher-led retrieval practice, vocabulary revision, and end-of-unit review. No student devices are required. Teachers can use the answer delay to solicit verbal answers, allow brief partner discussions, or have students write their guesses before revealing the term. The completed ranking provides a concise review of the lesson's key concepts.
-
-## Technical notes and limitations
-
-- Built using HTML, CSS, vanilla JavaScript, and the Canvas API.
-- The stunt course uses procedural rendering and scripted collisions rather than a full physics engine.
-- Narration uses the browser's Web Speech API. Voice availability and exact word-boundary synchronization vary by browser and operating system. Estimated word timing is used when exact synchronization is unavailable.
-- Offline narration requires an installed local voice; the visual game works without one.
-- Lessons and settings are stored using browser local storage when permitted. Export important lessons as TSV files rather than relying exclusively on browser storage.
-- No account or backend service is required. Depending on the selected speech voice, narration may use a network-based speech service.
-
+- Scripted 3D-style canvas animation, not a physics simulation; both paths use the same visual difficulty and merge locally. Thought experiments are narrated, not separately animated simulations.
+- Browser speech synthesis depends on voices installed/available on the device. Online voices may send the text to the browser's speech provider. Local voices or timed silent captions work without an online AI service. Exact word synchronization depends on speech boundary events.
+- This version is designed for teacher-controlled whole-class use, not simultaneous student devices. No student accounts, scoring, or adaptive AI are included.
+- Long captions scroll. Short statements and experiments work best on a classroom display.
